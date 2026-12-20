@@ -1,4 +1,4 @@
-﻿using kiosk_server.Shared;
+﻿using kiosk_server.Components.Layout;
 using Microsoft.AspNetCore.Components;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;

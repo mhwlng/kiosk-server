@@ -1,5 +1,7 @@
 ﻿@using kiosk_server.Services
+
 @inherits LayoutComponentBase
+
 
 <MudThemeProvider IsDarkMode="@LayoutService.IsDarkMode"/>
 <MudPopoverProvider />
@@ -7,9 +9,7 @@
 <MudSnackbarProvider />
 
 <MudLayout Style="height:100vh" Class="d-flex">
-     <MudMainContent Class="pt-0 d-flex flex-column">
+    <MudMainContent Class="pt-0 d-flex flex-column">
         @Body
     </MudMainContent>
 </MudLayout>
-    
-

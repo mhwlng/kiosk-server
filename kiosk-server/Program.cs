@@ -4,6 +4,7 @@ using MudBlazor.Services;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using kiosk_server;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;
@@ -42,12 +43,15 @@ class Program
 
         Log.Logger = new LoggerConfiguration()
             .Enrich.With(new ThreadIdEnricher())
+            .WriteTo.Console()
             .ReadFrom.Configuration(configuration: ConfigurationRoot)
             .CreateLogger();
 
         Log.Information("Starting up!");
 
         Log.Information("Logging enabled");
+
+        Log.Information(AppContext.BaseDirectory);
 
         builder.WebHost.UseUrls();
 
@@ -59,7 +63,7 @@ class Program
 
             foreach (var item in NetworkInterface.GetAllNetworkInterfaces())
             {
-                if (!item.Description.Contains("virtual", StringComparison.CurrentCultureIgnoreCase) &&
+                if (!item.Description.Contains("virtual", StringComparison.OrdinalIgnoreCase) &&
                     item.NetworkInterfaceType != NetworkInterfaceType.Loopback &&
                     item.OperationalStatus == OperationalStatus.Up)
                 {
@@ -81,7 +85,10 @@ class Program
 
         // Add services to the container.
         builder.Services.AddRazorPages();
-        builder.Services.AddServerSideBlazor();
+        builder.Services.AddRazorComponents()
+            .AddInteractiveServerComponents();
+
+        //builder.Services.AddServerSideBlazor();
         builder.Services.AddMudServices();
 
         // Add services to manage API controller
@@ -89,7 +96,6 @@ class Program
 
         builder.Services.AddCors();
 
-        //builder.Services.AddSingleton<WeatherForecastService>();
 
         builder.Services.AddScoped<LayoutService>();
 
@@ -102,6 +108,13 @@ class Program
         });
 
         var app = builder.Build();
+
+        // workaround for [Violation] Permissions policy violation: unload is not allowed in this document.
+        app.Use(async (context, next) =>
+        {
+            context.Response.Headers.Append("Permissions-Policy", "unload=*");
+            await next();
+        });
 
         if (!app.Environment.IsDevelopment()) // response compression currently conflicts with dotnet watch browser reload
         {
@@ -116,6 +129,8 @@ class Program
         {
             app.UseExceptionHandler("/Error");
         }
+
+        app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 
 /*
 var strExeFilePath = Assembly.GetEntryAssembly().Location;
@@ -140,8 +155,19 @@ app.UseStaticFiles(new StaticFileOptions
 
         app.MapControllers();
 
-        app.MapBlazorHub();
-        app.MapFallbackToPage("/_Host");
+       // app.MapBlazorHub();
+
+        app.MapRazorComponents<App>()
+            .AddInteractiveServerRenderMode();
+
+        app.MapRazorPages();
+
+        //app.MapRazorComponents<App>()
+        //    .AddInteractiveWebAssemblyRenderMode()
+        //    .AddAdditionalAssemblies(typeof(BlazorSignalRApp.Client._Imports).Assembly);
+
+        //app.MapHub<MyHub>("/myhub");
+        //app.MapFallbackToPage("/_Host");
 
         /*
         app.UseEndpoints(endpoints =>

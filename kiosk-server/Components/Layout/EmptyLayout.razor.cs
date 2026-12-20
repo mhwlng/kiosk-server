@@ -1,24 +1,13 @@
 ﻿using kiosk_server.Services;
 using Microsoft.AspNetCore.Components;
 
-namespace kiosk_server.Shared
+namespace kiosk_server.Components.Layout
 {
-    public partial class MainLayout
+    public partial class EmptyLayout
     {
         [Inject] private LayoutService LayoutService { get; set; } = null!;
 
-        private string? _title;
-
-        public string Title
-        {
-            get => _title ?? "";
-            set
-            {
-                _title = value ?? "";
-                InvokeAsync(StateHasChanged);
-            }
-        }
-        protected override void OnInitialized()
+       protected override void OnInitialized()
         {
             LayoutService.MajorUpdateOccured += LayoutServiceOnMajorUpdateOccured;
             base.OnInitialized();

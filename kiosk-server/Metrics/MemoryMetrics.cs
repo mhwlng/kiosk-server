@@ -29,34 +29,41 @@ namespace kiosk_server.Metrics
 
         private static MemoryMetrics GetWindowsMetrics()
         {
-            var output = "";
-
-            var info = new ProcessStartInfo
+            try
             {
-                FileName = "wmic",
-                Arguments = "OS get FreePhysicalMemory,TotalVisibleMemorySize /Value",
-                RedirectStandardOutput = true
-            };
+                var output = "";
+                // WMIC is deprecated, TODO !
+                var info = new ProcessStartInfo
+                {
+                    FileName = "wmic",
+                    Arguments = "OS get FreePhysicalMemory,TotalVisibleMemorySize /Value",
+                    RedirectStandardOutput = true
+                };
 
-            using (var process = Process.Start(info))
-            {
-                output = process?.StandardOutput.ReadToEnd();
+                using (var process = Process.Start(info))
+                {
+                    output = process?.StandardOutput.ReadToEnd();
+                }
+
+                var metrics = new MemoryMetrics();
+
+                var lines = output?.Trim().Split("\n");
+                if (lines != null)
+                {
+                    var freeMemoryParts = lines[0].Split("=", StringSplitOptions.RemoveEmptyEntries);
+                    var totalMemoryParts = lines[1].Split("=", StringSplitOptions.RemoveEmptyEntries);
+
+                    metrics.TotalMemory = Math.Round(double.Parse(totalMemoryParts[1]) / 1024, 0);
+                    metrics.FreeMemory = Math.Round(double.Parse(freeMemoryParts[1]) / 1024, 0);
+                    metrics.UsedMemory = metrics.TotalMemory - metrics.FreeMemory;
+                }
+
+                return metrics;
             }
-
-            var metrics = new MemoryMetrics();
-
-            var lines = output?.Trim().Split("\n");
-            if (lines != null)
+            catch
             {
-                var freeMemoryParts = lines[0].Split("=", StringSplitOptions.RemoveEmptyEntries);
-                var totalMemoryParts = lines[1].Split("=", StringSplitOptions.RemoveEmptyEntries);
-
-                metrics.TotalMemory = Math.Round(double.Parse(totalMemoryParts[1]) / 1024, 0);
-                metrics.FreeMemory = Math.Round(double.Parse(freeMemoryParts[1]) / 1024, 0);
-                metrics.UsedMemory = metrics.TotalMemory - metrics.FreeMemory;
+                return new MemoryMetrics();
             }
-
-            return metrics;
         }
 
         private static MemoryMetrics GetLinuxMetrics()

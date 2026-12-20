@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Components;
 using System.Diagnostics;
 using System.Text.Json;
-using kiosk_server.Shared;
+using kiosk_server.Components.Layout;
 using kiosk_server.Metrics;
 using kiosk_server.Services;
 using MudBlazor;
