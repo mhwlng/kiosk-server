@@ -2,7 +2,7 @@
 using System.Diagnostics;
 using kiosk_server.Services;
 
-namespace kiosk_server.Pages
+namespace kiosk_server.Components.Pages
 {
     public partial class Kiosk
     {

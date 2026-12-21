@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using kiosk_server;
+using kiosk_server.Components;
 using Serilog;
 using Serilog.Core;
 using Serilog.Events;

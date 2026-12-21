@@ -7,7 +7,7 @@ using kiosk_server.Metrics;
 using kiosk_server.Services;
 using MudBlazor;
 
-namespace kiosk_server.Pages
+namespace kiosk_server.Components.Pages
 {
     public partial class Setup
     {

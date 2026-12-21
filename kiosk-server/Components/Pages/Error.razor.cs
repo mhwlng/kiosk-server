@@ -7,7 +7,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text.Json;
 
-namespace kiosk_server.Pages
+namespace kiosk_server.Components.Pages
 {
     public partial class Error
     {

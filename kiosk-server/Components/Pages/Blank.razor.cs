@@ -1,4 +1,4 @@
-﻿namespace kiosk_server.Pages
+﻿namespace kiosk_server.Components.Pages
 {
     public partial class Blank
     {
